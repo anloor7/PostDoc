@@ -72,6 +72,34 @@ simulate_quadratic_iid_t_fts <- function(n_points, series_length) {
 
 
 
+simulate_fourier_gaussian_fts <- function(n_points, series_length) {
+  # Returns a series_length x n_points matrix.
+  # Each row is an independent Fourier–Gaussian curve.
+
+  grid <- seq(0, 1, length.out = n_points)
+
+  cos_mat <- sapply(1:3, function(k) cos(2 * pi * k * grid))
+  sin_mat <- sapply(1:3, function(k) sin(2 * pi * k * grid))
+
+  series <- matrix(0, nrow = series_length, ncol = n_points)
+
+  for (t in seq_len(series_length)) {
+    # Seven independent standard Gaussian coefficients
+    Z <- rnorm(7)
+
+    series[t, ] <- Z[1] +
+      cos_mat[, 1] * Z[2] + sin_mat[, 1] * Z[3] +
+      cos_mat[, 2] * Z[4] + sin_mat[, 2] * Z[5] +
+      cos_mat[, 3] * Z[6] + sin_mat[, 3] * Z[7]
+  }
+
+  attr(series, "grid") <- grid
+
+  return(series)
+}
+
+
+
 simulate_iid_cauchy_fts <- function(n_points, series_length) {
   # n_points: number of grid points in [0,1]
   # series_length: number of time points (curves)
